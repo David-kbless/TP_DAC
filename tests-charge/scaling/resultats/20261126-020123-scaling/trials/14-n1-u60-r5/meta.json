@@ -1,0 +1,4 @@
+{"id": "14-n1-u60-r5", "n": 1, "users": 60, "repeat": 5,
+ "ports": [8084], "jmeter_unit": "tpscale-jmeter-14-n1-u60-r5.scope",
+ "ramp": 5, "settle": 10, "measure": 60, "tail": 3, "warmup_rates": [350.4, 669.7, 2392.3, 2532.0, 2513.4],
+ "start_ms": 1795745721762, "end_ms": 1795745802651, "power_before": {"ac": "1", "battery": "Charging", "capacity": "64", "mhz_idle": "2318"}, "power_after": {"ac": "1", "battery": "Charging", "capacity": "66", "mhz_idle": "2784"}}

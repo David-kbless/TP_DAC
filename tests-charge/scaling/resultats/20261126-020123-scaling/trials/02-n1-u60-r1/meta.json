@@ -1,0 +1,4 @@
+{"id": "02-n1-u60-r1", "n": 1, "users": 60, "repeat": 1,
+ "ports": [8084], "jmeter_unit": "tpscale-jmeter-02-n1-u60-r1.scope",
+ "ramp": 5, "settle": 10, "measure": 60, "tail": 3, "warmup_rates": [333.4, 617.5, 2375.5, 2548.7, 2557.9],
+ "start_ms": 1795655332008, "end_ms": 1795655412730}

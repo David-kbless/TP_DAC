@@ -1,0 +1,26 @@
+# Builds Maven (chaque projet a aussi son propre .gitignore)
+target/
+
+# Bases H2 partagées (données locales, recréées au démarrage)
+data/
+
+# Résultats bruts JMeter et journaux : trop volumineux pour Git (~2 Go)
+# Les rapports HTML, résumés, CSV et figures restent versionnés.
+*.jtl
+*.log
+*.out
+
+# Énoncé du TP (document de l'école, pas notre travail)
+DISTRIBUTED APPLICATIONS - introduction_tds.pdf
+
+# IDE / système
+.idea/
+*.iml
+.DS_Store
+
+.vscode
+
+# Rapports HTML JMeter : ~127 fichiers de bibliothèques JS/CSS chacun, régénérables.
+# On ne garde que les statistiques de chaque rapport.
+tests-charge/resultats/rapport-*/*
+!tests-charge/resultats/rapport-*/statistics.json
