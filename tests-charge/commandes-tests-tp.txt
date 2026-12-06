@@ -2,7 +2,7 @@ COMMANDES DU TP - SERVICE PRODUIT ET TESTS DE CHARGE
 
 1. ARCHITECTURE ET DOSSIERS
 
-Racine : /home/kossiy/3A/TP_DAC
+Racine : /TP_DAC
 Eureka : eureka-server, port 8761
 Produit : produit-service, ports 8084 puis 8085
 LB Produit : produit-lb, port 8086 (load balancer dédié au service Produit)
@@ -11,9 +11,9 @@ Monitoring : monitoring-server, port 8081 (facultatif pour nos essais)
 Facture : facture-service, ports 8087 puis 8088
 LB Facture : facture-lb, port 8089
 Kafka : conteneur Docker "kafka", port 9092 (voir section 13)
-JMeter : /home/kossiy/outils/apache-jmeter-5.6.3/bin/jmeter
-Plan : /home/kossiy/3A/TP_DAC/tests-charge/produits.jmx
-Résultats : /home/kossiy/3A/TP_DAC/tests-charge/resultats
+JMeter : /outils/apache-jmeter-5.6.3/bin/jmeter
+Plan : /TP_DAC/tests-charge/produits.jmx
+Résultats : /TP_DAC/tests-charge/resultats
 
 Ordre complet de lancement des serveurs : Kafka, Eureka, Produit, produit-lb, Facture 8087, Facture 8088, facture-lb.
 NB: Chaque serveur garde son propre terminal.
@@ -24,18 +24,20 @@ X-Instance-Port: 8086 révèle ici qu'un Produit a été lancé à la place de l
 2. SE DEPLACER ET LANCER AVEC MAVEN
 
 Ici pour lancer eureka server :
-cd $HOME/TP_DAC/eureka-server
+cd /TP_DAC/eureka-server
 ./mvnw spring-boot:run
 
-cd $HOME/TP_DAC/produit-lb
+cd /TP_DAC/produit-lb
 ./mvnw spring-boot:run
 
-cd $HOME/TP_DAC/produit-service  -- Lancement avec precision du port
+Le port 8086 est maintenant fixé dans produit-lb/application.properties.
+
+cd /TP_DAC/produit-service
 ./mvnw spring-boot:run -Dspring-boot.run.arguments="--server.port=8085"
 
 3. CONSTRUIRE ET LANCER LE JAR AVEC LIMITES
 
-cd $HOME/TP_DAC/produit-service
+cd /TP_DAC/produit-service
 ./mvnw package -DskipTests
 ls target/*.jar
 
@@ -182,7 +184,7 @@ Ctrl+O : ouvrir un plan ; Ctrl+S : enregistrer le plan.
 
 JVM_ARGS="-Xms128m -Xmx512m" \
 ~/outils/apache-jmeter-5.6.3/bin/jmeter \
--t $HOME/TP_DAC/tests-charge/produits.jmx
+-t /TP_DAC/tests-charge/produits.jmx
 
 Ouvrir l'interface avec notre plan. Pas de -n : mode graphique.
 Utiliser l'interface pour préparer/vérifier, la fermer pour les mesures.
@@ -206,17 +208,17 @@ Nombre d'utilisateurs simultanés n'est pas un débit imposé en requêtes/secon
 
 10. EXECUTER UN TEST SANS INTERFACE
 
-mkdir -p /home/kossiy/3A/TP_DAC/tests-charge/resultats
+mkdir -p /TP_DAC/tests-charge/resultats
 
 JVM_ARGS="-Xms128m -Xmx512m" \
 ~/outils/apache-jmeter-5.6.3/bin/jmeter \
 -n \
--t /home/kossiy/3A/TP_DAC/tests-charge/produits.jmx \
+-t /TP_DAC/tests-charge/produits.jmx \
 -Jusers=30 \
 -Jramp=10 \
 -Jduration=120 \
--l /home/kossiy/3A/TP_DAC/tests-charge/resultats/limite-2instances-30users-r1.jtl \
--j /home/kossiy/3A/TP_DAC/tests-charge/resultats/limite-2instances-30users-r1.log
+-l /TP_DAC/tests-charge/resultats/limite-2instances-30users-r1.jtl \
+-j /TP_DAC/tests-charge/resultats/limite-2instances-30users-r1.log
 
 -n : mode sans interface graphique.
 -t : chemin du plan .jmx.
@@ -230,8 +232,8 @@ JVM_ARGS="-Xms128m -Xmx512m" \
 
 JVM_ARGS="-Xms128m -Xmx512m" \
 ~/outils/apache-jmeter-5.6.3/bin/jmeter \
--g /home/kossiy/3A/TP_DAC/tests-charge/resultats/limite-2instances-30users-r1.jtl \
--o /home/kossiy/3A/TP_DAC/tests-charge/resultats/rapport-2instances-30users-r1
+-g /TP_DAC/tests-charge/resultats/limite-2instances-30users-r1.jtl \
+-o /TP_DAC/tests-charge/resultats/rapport-2instances-30users-r1
 
 -g : analyser un fichier de résultats existant, sans générer de charge.
 -o : dossier du rapport ; il doit être absent ou vide.
