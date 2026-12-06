@@ -14,7 +14,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=config.sh
 CONFIG="${CONFIG:-$HERE/config.sh}"
 source "$CONFIG"
-PY="python3 $HERE/scaling.py"
+PY=(python3 "$HERE/scaling.py")
 MODE="${1:-}"
 
 log() {
@@ -96,6 +96,7 @@ products_up() {  # products_up N DOSSIER_LOGS
         # shellcheck disable=SC2086
         start_unit "tpscale-prod-$p" "$logs/produit-$p.log" \
             "CPUQuota=$PRODUCT_CPU_QUOTA" "MemoryMax=$PRODUCT_MEM_MAX" MemorySwapMax=0 \
+            "WorkingDirectory=$ROOT/produit-service" \
             ${SERVICES_CPUS:+AllowedCPUs=$SERVICES_CPUS} -- \
             "$JAVA" $PRODUCT_JVM_OPTS -jar "$PRODUCT_JAR" \
             --server.port="$p" --spring.jpa.show-sql=false
@@ -142,7 +143,7 @@ warmup() {  # warmup UNITE USERS DOSSIER : tranches jusqu'à stabilisation du d�
     WARMUP_RATES=""
     for ((k = 1; k <= WARMUP_MAX_STEPS; k++)); do
         run_jmeter "$junit-warmup$k" "$users" "$RAMP" "$WARMUP_STEP" "$d/warmup-$k"
-        rate=$($PY rate "$d/warmup-$k.jtl" --skip "$RAMP")
+        rate=$("${PY[@]}" rate "$d/warmup-$k.jtl" --skip "$RAMP")
         WARMUP_RATES+="${WARMUP_RATES:+, }$rate"
         if [ -n "$prev" ] && python3 -c "import sys; p,r,t=map(float,sys.argv[1:]); sys.exit(0 if p>0 and abs(r-p)/p*100<t else 1)" "$prev" "$rate" "$WARMUP_TOL"; then
             stable=1
@@ -173,7 +174,7 @@ trial() {  # trial ID N USERS REPEAT
 
     local dur=$((RAMP + SETTLE + MEASURE + TAIL)) t_start t_end
     log "Mesure : ${dur}s (montée $RAMP + stabilisation $SETTLE + fenêtre $MEASURE + fin $TAIL)"
-    $PY sample --out "$d/cpu.csv" --interval 1 \
+    "${PY[@]}" sample --out "$d/cpu.csv" --interval 1 \
         --units tpscale-eureka.service tpscale-lb.service "${units[@]}" "$junit.scope" &
     local spid=$!
     t_start=$(now_ms)
@@ -246,7 +247,7 @@ new_campaign() {  # new_campaign
 
 run_order() {  # run_order "INSTANCES" "LOADS" REPEATS
     # shellcheck disable=SC2086
-    $PY order --instances $1 --loads $2 --repeats "$3" --seed "$SEED" >"$CAMPAIGN/order.txt"
+    "${PY[@]}" order --instances $1 --loads $2 --repeats "$3" --seed "$SEED" >"$CAMPAIGN/order.txt"
     run_list "$CAMPAIGN/order.txt" 0
 }
 
@@ -262,7 +263,7 @@ run_list() {  # run_list FICHIER_ORDRE DECALAGE_NUMEROTATION
         trial "$(printf '%02d-n%d-u%d-r%d' "$((i + off))" "$n" "$u" "$r")" "$n" "$u" "$r"
     done <"$file"
     log "Analyse"
-    $PY analyse "$CAMPAIGN" || log "Analyse échouée : relancer 'bash run.sh analyse $CAMPAIGN'"
+    "${PY[@]}" analyse "$CAMPAIGN" || log "Analyse échouée : relancer 'bash run.sh analyse $CAMPAIGN'"
     log "Terminé : $CAMPAIGN"
 }
 
@@ -302,7 +303,7 @@ case "$MODE" in
         run_order "${INSTANCES[*]}" "$USERS" "$REPEATS" ;;
     analyse)
         [ -n "${2:-}" ] || die "usage : bash run.sh analyse DOSSIER_CAMPAGNE"
-        $PY analyse "$2" ;;
+        "${PY[@]}" analyse "$2" ;;
     add)
         [ $# -ge 3 ] || die "usage : bash run.sh add DOSSIER_CAMPAGNE N [NB_ESSAIS]"
         check

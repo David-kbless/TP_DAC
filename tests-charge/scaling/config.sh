@@ -1,7 +1,7 @@
 # Paramètres de l'étude de passage à l'échelle (lu par run.sh).
 # Modifier ici, jamais dans run.sh.
 
-ROOT='/home/kossiy/3A/TP_DAC'
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 JAVA='/usr/lib/jvm/java-25-openjdk-amd64/bin/java'
 JMETER="$HOME/outils/apache-jmeter-5.6.3/bin/jmeter"
 PLAN="$ROOT/tests-charge/produits.jmx"

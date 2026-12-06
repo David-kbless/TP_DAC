@@ -64,7 +64,7 @@ public class ProduitController {
     @PutMapping("/{id}/quantite")
     public ResponseEntity<Produit> modifierPrix(@PathVariable Long id, @RequestBody NouvelleQuantite requete) {
         if (requete.quantite() < 0) {
-            ResponseEntity.badRequest().build();
+            return ResponseEntity.badRequest().build();
         }
 
         return ResponseEntity.ok(produitService.modifierQuantite(id, requete.quantite()));
@@ -74,7 +74,7 @@ public class ProduitController {
     @PutMapping("/{id}/prix")
     public ResponseEntity<Produit> modifierPrix(@PathVariable Long id, @RequestBody NouveauPrix requete) {
         if (requete.prix() <= 0) {
-            ResponseEntity.badRequest().build();
+            return ResponseEntity.badRequest().build();
         }
 
         return ResponseEntity.ok(produitService.modifierPrix(id, requete.prix()));
